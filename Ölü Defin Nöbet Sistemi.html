@@ -19,13 +19,18 @@ button{margin-top:14px;font:inherit;padding:8px 18px;border-radius:6px;border:1p
 /* Bu dosya hiç değişmez. Sistemin güncel sürümünü ve şifre ayarını GitHub'dan çekip burada çalıştırır. */
 (async function(){
  var KAYNAK='https://raw.githubusercontent.com/gumusorhan-wq/olu-defin/main/';
+ var API='https://api.github.com/repos/gumusorhan-wq/olu-defin/contents/';
  var m=document.getElementById('m');
  function hata(t){m.innerHTML='';m.textContent=t;var b=document.createElement('button');b.textContent='Tekrar dene';b.onclick=function(){location.reload();};m.appendChild(document.createElement('br'));m.appendChild(b);}
  var kod=null,ayar=null,t='?t='+Date.now();
  try{
-  var r=await Promise.all([fetch(KAYNAK+'sistem.html'+t,{cache:'no-store'}),fetch(KAYNAK+'ayar.json'+t,{cache:'no-store'})]);
-  if(!r[0].ok||!r[1].ok)throw new Error('GitHub '+r[0].status+'/'+r[1].status);
-  kod=await r[0].text();ayar=(await r[1].text()).trim();JSON.parse(ayar);
+  /* Şifre ayarı her zaman güncel gelsin: önce GitHub API (önbelleksiz), olmazsa raw */
+  async function al(yol,buyuk){
+   if(!buyuk){try{var q=await fetch(API+yol+'?ref=main',{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});if(q.ok)return await q.text();}catch(e){}}
+   var w=await fetch(KAYNAK+yol+t,{cache:'no-store'});if(!w.ok)throw new Error('GitHub '+w.status);return await w.text();
+  }
+  var r=await Promise.all([al('sistem.html',true),al('ayar.json',false)]);
+  kod=r[0];ayar=r[1].trim();JSON.parse(ayar);
   if(kod.indexOf('const CFG=/*CB*/')<0)throw new Error('Sistem dosyası tanınmadı');
   try{localStorage.setItem('oluDefinSistemKod',kod);localStorage.setItem('oluDefinSistemAyar',ayar);}catch(e){}
  }catch(e){
