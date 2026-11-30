@@ -1079,7 +1079,7 @@ async function dinGuncelle(y,sessiz){
 let bildT;function bildir(t,hata){let b=document.getElementById('toast');if(!b){b=document.createElement('div');b.id='toast';b.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;padding:12px 18px;border-radius:8px;font-weight:600;max-width:92vw';document.body.appendChild(b);}
  b.textContent=t;b.style.background=hata?'#c8371e':'#141210';b.style.color='#fff';b.hidden=false;clearTimeout(bildT);bildT=setTimeout(()=>b.hidden=true,4500);}
 const docs=()=>S.doctors.filter(d=>d.name&&d.name.trim());
-const dokBul=ad=>S.doctors.find(d=>d.name===ad);
+const dokBul=ad=>ad?S.doctors.find(d=>d.name===ad):undefined;
 const telFmt=t=>{t=String(t||'').replace(/\D/g,'');return t.length===10?`${t.slice(0,3)} ${t.slice(3,6)} ${t.slice(6,8)} ${t.slice(8)}`:t;};
 const fmtD=d=>{const [a,b,c]=d.split('-');return `${c}.${b}.${a}`;};
 
@@ -1234,7 +1234,7 @@ V.addEventListener('click',e=>{
 });
 V.addEventListener('change',e=>{
  const s=e.target;
- if(s.matches('select[data-k]')){const Y=Yil(yil),m=+s.dataset.m,d=+s.dataset.d;const M=Y.m[m]||(Y.m[m]={});M[d]=M[d]||{};M[d][s.dataset.k]=s.value;render();kaydet();return;}
+ if(s.matches('select[data-k]')){const Y=Yil(yil),m=+s.dataset.m,d=+s.dataset.d;const M=Y.m[m]||(Y.m[m]={});M[d]=M[d]||{};if(s.value)M[d][s.dataset.k]=s.value;else{delete M[d][s.dataset.k];if(!Object.keys(M[d]).length)delete M[d];}render();kaydet();return;}
  if(s.matches('input[data-f]')){const i=+s.dataset.i,f=s.dataset.f,old=S.doctors[i][f];const val=s.value.trim();
   if(f==='name'&&old&&val!==old){if(S.doctors.some((x,k)=>k!==i&&x.name===val)){s.value=old;st('Bu isim listede zaten var');return;}
    for(const y in S.years)for(const m in S.years[y].m)for(const d in S.years[y].m[m]){const g=S.years[y].m[m][d];if(g.c===old)g.c=val;if(g.f===old)g.f=val;}}
