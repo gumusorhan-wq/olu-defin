@@ -119,6 +119,27 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
 #printArea{display:none}
 .arsiv td{font-size:13.5px}
 @media(max-width:600px){.row2{grid-template-columns:1fr}select{min-width:150px}}
+/* ---- Telefon görünümü (yalnızca dar ekranda; bilgisayar düzeni değişmez) ---- */
+.gunler{display:grid;gap:8px}
+.gun{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:6px}
+.gs{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;column-gap:8px}.gs>.gk{grid-column:2}
+.gun.we{background:var(--we)}.gun.hol{background:var(--brickT)}.gun.izin{background:var(--ii)}.gun.yarim{background:var(--yarim)}
+.gb{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-family:"Times New Roman",Times,serif;font-size:17px}
+.gb b{font-size:18px}.gb small{color:var(--brick);font-size:14px}
+.gl{font-size:13px;font-weight:600;line-height:1.2}.gl span{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
+.gun select{min-width:0;height:42px;font-size:16px!important}.gun .fill{height:42px;width:38px}
+.gun .lbl{padding:9px 0;border:1px dashed var(--line);border-radius:6px;font-family:"Times New Roman",Times,serif}
+.gk{font-size:14px;color:var(--mute);margin-top:4px;font-family:"Times New Roman",Times,serif}.nw{white-space:nowrap}
+@media(max-width:700px){
+ header{padding:12px 12px 8px;gap:10px}h1{font-size:18px}.sub{font-size:12px}.ipucu{display:none}
+ header .bar{width:100%}header .btn{min-height:44px;padding:0 12px}.yr{flex:1 1 140px}.yr input{flex:1}
+ .tema button{padding:0 9px}nav{padding:0 8px}nav button{padding:12px 10px}
+ main{padding:12px 10px 40px}.head h2{font-size:20px}.chip{padding:5px 9px}.chip b{font-size:17px}
+ .legend{font-size:12px;gap:8px}.note{font-size:13px}
+ .sum td,.sum th{padding:4px 5px}.sum td{font-size:13px!important}
+ .cols .card,.card{padding:12px}
+ .mgiz{display:none}
+}
 @media print{
  @page{size:A4 landscape;margin:8mm}
  html,body{background:#fff!important}
@@ -1089,6 +1110,9 @@ function sekmeler(){
  `<span class="sep"></span><button data-s="ozet" class="${sekme==='ozet'?'on':''}">Yıllık Özet</button><button data-s="tatil" class="${sekme==='tatil'?'on':''}">Tatil &amp; İdari İzin</button><button data-s="dok" class="${sekme==='dok'?'on':''}">Doktorlar &amp; Ayarlar</button>`;
  document.getElementById('tabs').innerHTML=t;
 }
+const MOBIL=()=>window.matchMedia('(max-width:700px)').matches;
+let sonMob=null;window.matchMedia('(max-width:700px)').addEventListener('change',()=>{if(sekme[0]==='m'&&!etkilesimdeG())render();});
+function etkilesimdeG(){const a=document.activeElement;return a&&a.tagName==='SELECT';}
 function render(){S.ui={yil,sekme};basliklar();sekmeler();const v=document.getElementById('view');
  if(sekme[0]==='m')v.innerHTML=ayGorunum(+sekme.slice(1));else if(sekme==='ozet')v.innerHTML=ozetGorunum();else if(sekme==='tatil')v.innerHTML=tatilGorunum();else v.innerHTML=dokGorunum();}
 
@@ -1105,7 +1129,7 @@ function dbUyari(){const Y=Yil(yil);let w='';
 function ayGorunum(m){
  const Y=Yil(yil),M=Y.m[m]||{},n=gunSayisi(yil,m),go=gunOzet(yil,m);
  const labs=[];for(let d=1;d<=n;d++)labs[d]=mesaiDisiEtiket(Y,yil,m,d);
- let rows='';
+ let rows='',kart='';const mob=MOBIL();
  for(let d=1;d<=n;d++){
   const g=M[d]||{},lab=labs[d],et=etiketler(Y,ds(yil,m,d)),w=haftaGunu(yil,m,d);
   const yg=yarimGun(Y,ds(yil,m,d));const cls=yg?'yarim':(et.includes('RT')||et.includes('BY'))?'hol':et.includes('II')?'izin':(w===0||w===6)?'we':'';
@@ -1114,6 +1138,11 @@ function ayGorunum(m){
   else{const dk=dokBul(g.c);c=`<td>${dokSec(g.c||'','',m,d,'c',1)}</td><td class="yer">${esc(dk?.yer||'')}</td><td class="tel">${esc(telFmt(dk?.tel))}</td>`;}
   const fk=dokBul(g.f);
   const tags=et.map(t=>`<span class="tag ${t}">${TUR[t]}</span>`).join('');
+  if(mob){const lc=lab==='RESMİ TATİL'||lab==='TATİL / İDARİ İZİN'?'RT':lab==='İDARİ İZİN'?'II':'';const dk=dokBul(g.c);
+   const kisi=(x)=>x?`<div class="gk">${esc(x.yer||'')}${x.tel?' · <span class="nw">'+esc(telFmt(x.tel))+'</span>':''}</div>`:'';
+   kart+=`<div class="gun ${cls}"><div class="gb"><b>${pad(d)}.${pad(m)}</b><span>${GUNLER[w]}</span>${yg?`<small>${yg}</small>`:''}${et.length&&!yg?`<small>${esc(et.map(t=>(Y.holidays.find(h=>h.d===ds(yil,m,d)&&h.t===t)||{}).n||TUR[t]).join(', '))}</small>`:''}</div>
+    <div class="gs"><div class="gl">Mesai içi <span>08:00–17:00</span></div>${lab?`<div class="lbl ${lc}">${lab}</div>`:dokSec(g.c||'','',m,d,'c',1)+kisi(g.c&&dk)}</div>
+    <div class="gs"><div class="gl">Mesai dışı <span>17:00–08:00</span></div>${dokSec(g.f||'','',m,d,'f',0)}${kisi(g.f&&fk)}</div></div>`;}
   rows+=`<tr class="${cls}"><td class="n">${d}</td><td class="dt" title="${esc(et.map(t=>(Y.holidays.find(h=>h.d===ds(yil,m,d)&&h.t===t)||{}).n||TUR[t]).join(', '))}">${pad(d)}.${pad(m)}.${yil}<small>${GUNLER[w]}${yg?' — '+yg:''}</small></td>${c}<td>${dokSec(g.f||'','',m,d,'f',0)}</td><td class="yer">${esc(fk?.yer||'')}</td><td class="tel">${esc(telFmt(fk?.tel))}</td></tr>`;
  }
  const liste=S.doctors.map(x=>x.name);let tot=[0,0,0,0,0,0,0];
@@ -1124,13 +1153,13 @@ function ayGorunum(m){
  return `${dbUyari()}
  <div class="head"><h2>${yil} YILI ${AYLAR[m-1]} AYI</h2>
   <div class="chips"><div class="chip"><b>${go.hici}</b>H.İçi gün sayısı</div><div class="chip"><b>${go.hsonu}</b>H.Sonu gün sayısı</div><div class="chip"><b>${go.top}</b>Toplam gün sayısı</div><div class="chip"><b>${tot[6]}</b>Girilen nöbet</div></div></div>
- <div class="legend" style="margin-bottom:10px"><span><i style="background:var(--we)"></i>Hafta sonu</span><span><i style="background:var(--brickT)"></i>Resmi tatil / bayram</span><span><i style="background:var(--ii)"></i>İdari izin</span><span><i style="background:var(--yarim)"></i>Yarım gün (tatil veya izin)</span><span>Tatil adını görmek için tarihin üzerine gelin</span><span>↓ seçilen hekimi ayın sonraki boş mesai günlerine uygular</span></div>
+ <div class="legend" style="margin-bottom:10px"><span><i style="background:var(--we)"></i>Hafta sonu</span><span><i style="background:var(--brickT)"></i>Resmi tatil / bayram</span><span><i style="background:var(--ii)"></i>İdari izin</span><span><i style="background:var(--yarim)"></i>Yarım gün (tatil veya izin)</span><span class="ipucu">Tatil adını görmek için tarihin üzerine gelin</span><span class="ipucu">↓ seçilen hekimi ayın sonraki boş mesai günlerine uygular</span></div>
  <div class="grid">
   <div>
    <div class="printhead">${esc(S.ayar.baslik1)}<br>${esc(S.ayar.baslik2)} — ${yil} YILI ${AYLAR[m-1]} AYI</div>
-   <div class="panel scroll"><table class="sheet">
+   ${mob?`<div class="gunler">${kart}</div>`:`<div class="panel scroll"><table class="sheet">
     <thead><tr><th>Sıra</th><th>Tarih</th><th>Mesai içi<br>(08:00-17:00)</th><th>Görev yeri</th><th>Cep telefonu</th><th>Mesai dışı<br>(17:00-08:00)</th><th>Görev yeri</th><th>Cep telefonu</th></tr></thead>
-    <tbody>${rows}</tbody></table></div>
+    <tbody>${rows}</tbody></table></div>`}
    <div class="note"><b>NOT:</b> ${esc(S.ayar.not1)}<br><br>${esc(S.ayar.not2)}</div>
    <div class="bar noprint" style="margin-top:12px"><button class="btn red" id="clrMonth">Bu ayın nöbetlerini temizle</button></div>
   </div>
@@ -1143,11 +1172,11 @@ function ayGorunum(m){
 }
 function ozetGorunum(){
  const Y=Yil(yil);let tot=[0,0,0,0,0,0,0];
- const rows=S.doctors.map((x,i)=>{const r=yilIstatistik(Y,yil,x.name);r.forEach((v,j)=>tot[j]+=v);return `<tr><td class="n">${i+1}</td><td>${esc(x.name||'— boş kadro —')}</td><td>${esc(x.yer)}</td><td style="white-space:nowrap">${esc(telFmt(x.tel))}</td>${r.map((v,j)=>`<td class="v${v?'':' z'}${j===6?' t':''}">${v}</td>`).join('')}</tr>`;}).join('');
+ const rows=S.doctors.map((x,i)=>{const r=yilIstatistik(Y,yil,x.name);r.forEach((v,j)=>tot[j]+=v);return `<tr><td class="n">${i+1}</td><td>${esc(x.name||'— boş kadro —')}</td><td class="mgiz">${esc(x.yer)}</td><td class="mgiz" style="white-space:nowrap">${esc(telFmt(x.tel))}</td>${r.map((v,j)=>`<td class="v${v?'':' z'}${j===6?' t':''}">${v}</td>`).join('')}</tr>`;}).join('');
  return `${dbUyari()}<div class="head"><h2>${yil} yılı doktor listesi ve nöbet toplamları</h2><div class="bar noprint"><button class="btn pri" data-dlink="ozetPdf">PDF indir</button><button class="btn" data-dlink="ozetXls">Excel indir</button></div><div class="bilgi"><b>Bilgi:</b> Resmi tatil ve dini bayram sütunları yalnızca bilgi amaçlıdır; toplama eklenmez. Bu günlerde tutulan nöbetler zaten Hafta içi, Cuma, Cumartesi veya Pazar sütununda sayılmıştır. Toplam = Hafta içi + Cuma + Cumartesi + Pazar.</div></div>
  <div class="printhead">${esc(S.ayar.baslik1)}<br>${esc(S.ayar.baslik2)} — ${yil} YILI DOKTOR LİSTESİ</div>
- <div class="panel scroll"><table class="sum sheet"><thead><tr><th>Sıra</th><th>Doktor adı</th><th>Görev yeri</th><th>Cep telefonu</th><th class="v">Hafta içi nöbet</th><th class="v">Cuma günü nöbet</th><th class="v">Cumartesi nöbet</th><th class="v">Pazar nöbet</th><th class="v">Resmi tatil nöbet</th><th class="v">Dini bayram nöbet</th><th class="v">Toplam</th></tr></thead>
- <tbody>${rows}<tr class="tot"><td></td><td colspan="3">GENEL TOPLAM</td>${tot.map(v=>`<td class="v">${v}</td>`).join('')}</tr></tbody></table></div>`;
+ <div class="panel scroll"><table class="sum sheet"><thead><tr><th>Sıra</th><th>Doktor adı</th><th class="mgiz">Görev yeri</th><th class="mgiz">Cep telefonu</th><th class="v">Hafta içi nöbet</th><th class="v">Cuma günü nöbet</th><th class="v">Cumartesi nöbet</th><th class="v">Pazar nöbet</th><th class="v">Resmi tatil nöbet</th><th class="v">Dini bayram nöbet</th><th class="v">Toplam</th></tr></thead>
+ <tbody>${rows}<tr class="tot"><td></td><td>GENEL TOPLAM</td><td class="mgiz"></td><td class="mgiz"></td>${tot.map(v=>`<td class="v">${v}</td>`).join('')}</tr></tbody></table></div>`;
 }
 function tatilGorunum(){
  const Y=Yil(yil);const H=[...Y.holidays].sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t));
