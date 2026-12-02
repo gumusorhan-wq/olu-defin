@@ -46,7 +46,7 @@ button{margin-top:14px;font:inherit;padding:8px 18px;border-radius:6px;border:1p
  }
  var i=kod.indexOf('const CFG=/*CB*/'),j=kod.indexOf('/*CE*/',i);
  kod=kod.slice(0,i+16)+ayar+kod.slice(j);
- kod=kod.replace('<head>','<head><script>window.__BASLATICI=1;<\/script>');
+ kod=kod.replace('<head>','<head><script>window.__BASLATICI=1;<\/script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ölü Defin"><meta name="theme-color" content="#141210"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="ikon-192.png">');
  document.open();document.write(kod);document.close();
 })();
 </script>
