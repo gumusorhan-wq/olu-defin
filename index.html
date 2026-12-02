@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ölü Defin">
+<title>Ölü Defin Nöbet Sistemi</title>
+<style>
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;background:#e7e4df;color:#141210;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media(prefers-color-scheme:dark){body{background:#171513;color:#ece8e2}}
+.k{text-align:center;padding:24px;max-width:520px}
+.k b{display:block;font-size:22px;margin-bottom:6px}
+button{margin-top:14px;font:inherit;padding:8px 18px;border-radius:6px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="k"><b>Ölü Defin Nöbet Sistemi</b><span id="m">Yükleniyor…</span></div>
+<script>
+/* Bu dosya hiç değişmez. Sistemin güncel sürümünü ve şifre ayarını GitHub'dan çekip burada çalıştırır. */
+(async function(){
+ var KAYNAK='https://raw.githubusercontent.com/gumusorhan-wq/olu-defin/main/';
+ var API='https://api.github.com/repos/gumusorhan-wq/olu-defin/contents/';
+ var m=document.getElementById('m');
+ function hata(t){m.innerHTML='';m.textContent=t;var b=document.createElement('button');b.textContent='Tekrar dene';b.onclick=function(){location.reload();};m.appendChild(document.createElement('br'));m.appendChild(b);}
+ var kod=null,ayar=null,t='?t='+Date.now();
+ try{
+  /* Şifre ayarı her zaman güncel gelsin: önce GitHub API (önbelleksiz), olmazsa raw */
+  async function al(yol,buyuk){
+   if(!buyuk){try{var q=await fetch(API+yol+'?ref=main',{headers:{Accept:'application/vnd.github.raw'},cache:'no-store'});if(q.ok)return await q.text();}catch(e){}}
+   var w=await fetch(KAYNAK+yol+t,{cache:'no-store'});if(!w.ok)throw new Error('GitHub '+w.status);return await w.text();
+  }
+  var r=await Promise.all([al('sistem.html',true),al('ayar.json',false)]);
+  kod=r[0];ayar=r[1].trim();JSON.parse(ayar);
+  if(kod.indexOf('const CFG=/*CB*/')<0)throw new Error('Sistem dosyası tanınmadı');
+  try{localStorage.setItem('oluDefinSistemKod',kod);localStorage.setItem('oluDefinSistemAyar',ayar);}catch(e){}
+ }catch(e){
+  try{kod=localStorage.getItem('oluDefinSistemKod');ayar=localStorage.getItem('oluDefinSistemAyar');}catch(e2){}
+  if(!kod||!ayar){hata('Sisteme ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.');return;}
+  window.__cevrimdisiAcilis=true;
+ }
+ var i=kod.indexOf('const CFG=/*CB*/'),j=kod.indexOf('/*CE*/',i);
+ kod=kod.slice(0,i+16)+ayar+kod.slice(j);
+ kod=kod.replace('<head>','<head><script>window.__BASLATICI=1;<\/script>');
+ document.open();document.write(kod);document.close();
+})();
+</script>
+</body>
+</html>
